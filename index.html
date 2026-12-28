@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Speedometer Horizon</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;overflow:hidden;background:transparent;font-family:'Rajdhani','Arial Narrow',sans-serif;color:#fff}
+#hud{position:fixed;right:2vw;bottom:2vh;width:300px;height:300px;display:none;text-shadow:0 2px 4px #000a}
+svg{position:absolute;inset:0;fill:none}
+.bg{fill:#0a0d14a6}
+#track,#fill,#red{stroke-width:14}
+#track{stroke:#ffffff26}#red{stroke:#ff1f5a80}#fill{stroke:#fff}
+#ticks line{stroke:#fff;stroke-width:2}
+#ticks text{fill:#fff;font-size:15px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+#needle{stroke:#ff1f5a;stroke-width:5;transform-origin:150px 150px}
+.bar{stroke-width:6}#fuelT,#hpT{stroke:#ffffff30}#fuel{stroke:#ffc21a}#hp{stroke:#38e8a0}
+#hud div{position:absolute;text-align:center;left:0;right:0}
+#gear{top:66px;font-size:40px;font-weight:800;color:#ff1f5a}
+#speed{top:100px;font-size:88px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#unit{top:187px;font-size:18px}
+#odo{top:209px;font-size:15px;opacity:.75}
+#icons{top:236px;display:flex;justify-content:center;gap:10px;font-size:15px}
+#icons b{opacity:.25}#icons b.on{opacity:1;color:#38e8a0}
+#icons #lamp.high{color:#3da5ff}
+#icons #belt:not(.on){opacity:1;color:#ff1f5a}
+#left.on,#right.on{animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+#hud .cap{font-size:12px;top:270px;right:auto}.f{left:34px!important}.h{left:236px!important}
+#hud #tach{left:-185px;right:auto;bottom:0;width:180px;height:180px}
+#tTrack,#tRed,#tFill{stroke-width:9}
+#tTrack{stroke:#ffffff26}#tRed{stroke:#ff1f5a80}#tFill{stroke:#fff}
+#hud.hot #tFill{stroke:#ff1f5a}
+#tTicks text{fill:#fff;font-size:14px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+#tNeedle{stroke:#ff1f5a;stroke-width:4;transform-origin:90px 90px}
+#hud #rpm{top:112px;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#hud #rlabel{top:141px;font-size:12px}
+/* modern theme */
+.bg{fill:#070a1266;stroke:#ffffff1f;stroke-width:1.5}
+#track,#tTrack{stroke:#ffffff14}
+#track,#fill{stroke-width:9;stroke-linecap:round}
+#tTrack,#tFill{stroke-width:6;stroke-linecap:round}
+#fill,#tFill{stroke:url(#grad);filter:drop-shadow(0 0 6px #22d3eecc)}
+#tRed{stroke:#ff2d7a66;stroke-width:6}
+#ticks line{stroke:#ffffff80;stroke-width:1.5}
+#ticks text,#tTicks text{fill:#ffffffb3;font-weight:600}
+#needle,#tNeedle{stroke:#ff2d7a;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 5px #ff2d7a)}
+#needle,#tNeedle,#fill{transition:transform .08s linear}
+#speed{font-size:80px;font-style:normal;letter-spacing:-1px;text-shadow:0 0 18px #22d3ee66}
+#unit,#rlabel,.cap{color:#8be9f7;letter-spacing:2px}
+#gear{color:#fff}
+#icons{gap:6px}
+#icons b{font-size:12px;padding:1px 7px;border-radius:9px;background:#ffffff14}
+#fuel,#hp{stroke-linecap:round}
+#fuelT,#hpT{stroke:#ffffff1a;stroke-linecap:round}
+#icons #lock.on{color:#ffc21a}
+.h{left:208px!important}.f{left:20px!important}#hud .cap{white-space:nowrap}
+#hud{bottom:calc(2vh + 36px)}
+#hud .cap{top:288px;width:70px;right:auto;line-height:14px;text-align:center}
+.f{left:22px!important}.h{left:208px!important}
+.cap span{display:block;font-size:14px;font-weight:700;color:#fff;letter-spacing:0}
+#hud #gear{top:60px}#hud #speed{top:114px}#hud #unit{top:196px}
+#hud #fuel{stroke:#22d3ee;filter:drop-shadow(0 0 4px #22d3eeaa)}#hud #hp{stroke:#a78bfa;filter:drop-shadow(0 0 4px #a78bfaaa)}
+#icons #lock{opacity:1;color:#38e8a0;line-height:0;padding:2px 8px}#lock svg{position:static;width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none}#lock rect{fill:currentColor}
+#hud #rpm{display:none}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg>
+<div id="hud">
+ <svg viewBox="0 0 300 300">
+  <circle cx="150" cy="150" r="138" class="bg"/>
+  <path id="track"/><path id="red"/><path id="fill"/>
+  <g id="ticks"></g>
+  <line id="needle" x1="150" y1="62" x2="150" y2="20"/>
+  <path id="fuelT" class="bar"/><path id="fuel" class="bar"/>
+  <path id="hpT" class="bar"/><path id="hp" class="bar"/>
+ </svg>
+ <div id="tach">
+  <svg viewBox="0 0 180 180">
+   <circle cx="90" cy="90" r="84" class="bg"/>
+   <path id="tTrack"/><path id="tRed"/><path id="tFill"/>
+   <g id="tTicks"></g>
+   <line id="tNeedle" x1="90" y1="90" x2="90" y2="28"/>
+   <circle cx="90" cy="90" r="6" fill="#fff"/>
+  </svg>
+  <div id="rpm">0</div><div id="rlabel">RPM x1000</div>
+ </div>
+ <div id="gear">N</div>
+ <div id="speed">0</div>
+ <div id="unit">KM/H</div>
+ <div id="icons">
+  <b id="left">◀</b><b id="lamp">LIGHTS</b><b id="lock"><svg viewBox="0 0 16 16"><path id="shackle" d="M5 7V4.5a3 3 0 0 1 6 0V5"/><rect x="3" y="7" width="10" height="7" rx="1.5"/></svg></b><b id="belt">BELT</b><b id="right">▶</b>
+ </div>
+ <div class="cap f">FUEL <span id="fuelP">0%</span></div><div class="cap h">ENGINE <span id="hpP">0%</span></div>
+</div>
+<script>const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(1, v));
+const MAX_RPM = 9000, START = -135, SWEEP = 270;
+let mps = 0, mode = 1;
+
+const pt = (a, r) => [150 + r * Math.sin(a * Math.PI / 180), 150 - r * Math.cos(a * Math.PI / 180)];
+function arc(a, b, r) {
+  const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r);
+  return `M${x1} ${y1}A${r} ${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${x2} ${y2}`;
+}
+$('track').setAttribute('d', arc(START, 135, 126));
+const MAX_MPH = 200;
+for (let v = 0; v <= MAX_MPH; v += 20) {
+  const a = START + SWEEP * v / MAX_MPH, [x1, y1] = pt(a, 119), [x2, y2] = pt(a, 110), [tx, ty] = pt(a, 96);
+  $('ticks').innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text x="${tx}" y="${ty}">${v}</text>`;
+}
+// tachometer
+const tpt = (a, r) => [90 + r * Math.sin(a * Math.PI / 180), 90 - r * Math.cos(a * Math.PI / 180)];
+function tarc(a, b) {
+  const [x1, y1] = tpt(a, 74), [x2, y2] = tpt(b, 74);
+  return `M${x1} ${y1}A74 74 0 ${b - a > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+}
+$('tTrack').setAttribute('d', tarc(START, 135));
+$('tRed').setAttribute('d', tarc(START + SWEEP * 7.5 / 9, 135));
+for (let i = 0; i <= 9; i++) {
+  const [x, y] = tpt(START + SWEEP * i / 9, 58);
+  $('tTicks').innerHTML += `<text x="${x}" y="${y}">${i}</text>`;
+}
+// fuel bar (bottom left) and engine bar (bottom right)
+$('fuelT').setAttribute('d', arc(205, 240, 146));
+$('hpT').setAttribute('d', arc(155, 120, 146));
+
+function drawSpeed() {
+  const d = START + SWEEP * clamp(mps * 2.236936 / MAX_MPH); // dial is always MPH
+  $('fill').setAttribute('d', arc(START, d, 126));
+  $('needle').style.transform = `rotate(${d}deg)`;
+  $('speed').textContent = Math.round(mps * (mode === 1 ? 2.236936 : 3.6));
+  $('unit').textContent = mode === 1 ? 'MPH' : 'KM/H';
+}
+function setEngine(on) { $('hud').style.display = on ? 'block' : 'none'; }
+function setSpeed(v) { mps = v; drawSpeed(); }
+function setSpeedMode(m) { mode = m; drawSpeed(); }
+function setRPM(rpm) {
+  rpm = Number(rpm) || 0;
+  if (rpm > 0 && rpm <= 1) rpm *= 8000; // also accepts the raw GTA value (0-1)
+  const a = START + SWEEP * clamp(rpm / MAX_RPM);
+  $('tFill').setAttribute('d', tarc(START, a));
+  $('tNeedle').style.transform = `rotate(${a}deg)`;
+  $('rpm').textContent = Math.round(Math.max(0, rpm));
+  $('hud').classList.toggle('hot', rpm >= 7500);
+}
+function setFuel(v) { $('fuelP').textContent = Math.round(clamp(v) * 100) + '%'; $('fuel').setAttribute('d', v > 0 ? arc(205, 205 + 35 * clamp(v), 146) : ''); }
+function setHealth(v) { $('hpP').textContent = Math.round(clamp(v) * 100) + '%'; $('hp').setAttribute('d', v > 0 ? arc(155, 155 - 35 * clamp(v), 146) : ''); }
+function setGear(g) { $('gear').textContent = g === 0 ? (mps > 0.5 ? 'R' : 'N') : g; }
+function setHeadlights(s) { $('lamp').classList.toggle('on', s > 0); $('lamp').classList.toggle('high', s === 2); }
+function setLeftIndicator(on) { $('left').classList.toggle('on', on); }
+function setRightIndicator(on) { $('right').classList.toggle('on', on); }
+function setSeatbelts(on) { $('belt').classList.toggle('on', on); }
+function setOdometer() {} // odometer hidden
+function setLock(v) { // true or 1 = locked, false or 0 = unlocked
+  const locked = !!v;
+  $('lock').classList.toggle('on', locked);
+  $('shackle').setAttribute('d', locked ? 'M5 7V4.5a3 3 0 0 1 6 0V7' : 'M5 7V4.5a3 3 0 0 1 6 0V5');
+}
+
+setSpeed(0); setRPM(0); // needles start at zero
+const map = { engine: setEngine, mode: setSpeedMode, speed: setSpeed, rpm: setRPM, fuel: setFuel,
+  health: setHealth, gear: setGear, headlights: setHeadlights, left: setLeftIndicator,
+  right: setRightIndicator, locked: setLock, seatbelt: setSeatbelts, odometer: setOdometer };
+window.addEventListener('message', e => {
+  for (const k in map) if (e.data && e.data[k] !== undefined) map[k](e.data[k]);
+});
+
+// Browser preview (skipped inside FiveM)
+if (!window.invokeNative) {
+  document.body.style.background = '#26304a';
+  setEngine(true); setSpeedMode(1); setSpeed(25); setRPM(2500); setFuel(0.75); setHealth(0.9);
+  setGear(3); setHeadlights(1); setLeftIndicator(true); setSeatbelts(true); setOdometer(123.4);
+  // demo: speed, gear and RPM move together
+  let t = 0;
+  setInterval(() => {
+    t += 0.05;
+    const v = 30 * (1 - Math.cos(t * 0.5)), g = Math.min(5, Math.floor(v / 12));
+    const frac = Math.min(1, (v - g * 12) / 12);
+    setSpeed(v); setGear(g + 1); setRPM(g ? 3500 + frac * 4000 : 800 + frac * 6700);
+  }, 50);
+}
+</script>
+</body></html>
